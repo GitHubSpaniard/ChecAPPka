@@ -57,26 +57,26 @@ Na tradycyjnych zajęciach ćwiczeniowych zapisywanie się studentów do tablicy
 * **Frontend:** HTML5, CSS3, JavaScript (jQuery 4.1.0)
 * **Przetwarzanie PDF:** `google-genai` + `pydantic` (tryb AI) oraz `pypdf` + `re` (tryb offline)
 
-ChecAPPka/
-├── init.py                 # Automatyczny konfigurator środowiska
-├── app.py                  # Główna logika aplikacji, routing, obsługa sesji i zapisów
-├── init_db.py              # Inicjalizacja bazy SQLite i utworzenie domyślnego konta admina
-├── schema.sql              # Definicja tabel bazy danych
-├── ai_parser.py            # Parser PDF wykorzystujący Gemini API i schematy Pydantic
-├── pdf_parser.py           # Klasyczny parser PDF oparty o pypdf i wyrażenia regularne
-├── requirements.txt        # Lista wymaganych bibliotek Pythona
-├── database.db             # Plik bazy danych SQLite
-├── templates/
-│   ├── login.html          # Widok logowania i rejestracji
-│   ├── dashboard.html      # Panel studenta z siatką przykładów
-│   └── admin.html          # Panel administratora do zarządzania zajęciami
-├── static/
-│   ├── login.css / .js     # Style i przełączanie zakładek logowania/rejestracji
-│   ├── dashboard.css / .js # Style kafelków zadań i licznik czasu
-│   ├── admin.css / .js     # Style panelu admina, walidacja formularza i licznik
-│   ├── jquery-4.1.0.min.js # Biblioteka jQuery
-│   └── favicon.png         # Ikona aplikacji
-└── przykladowe_listy/      # Przykładowe pliki PDF z zadaniami z algebry 
+ChecAPPka /<br />
+├── init.py                 # Automatyczny konfigurator środowiska <br />
+├── app.py                  # Główna logika aplikacji, routing, obsługa sesji i zapisów /<br />
+├── init_db.py              # Inicjalizacja bazy SQLite i utworzenie domyślnego konta admina /<br />
+├── schema.sql              # Definicja tabel bazy danych /<br />
+├── ai_parser.py            # Parser PDF wykorzystujący Gemini API i schematy Pydantic /<br />
+├── pdf_parser.py           # Klasyczny parser PDF oparty o pypdf i wyrażenia regularne /<br />
+├── requirements.txt        # Lista wymaganych bibliotek Pythona /<br />
+├── database.db             # Plik bazy danych SQLite /<br />
+├── templates/ /<br />
+│    ├── login.html          # Widok logowania i rejestracji /<br />
+│    ├── dashboard.html      # Panel studenta z siatką przykładów /<br />
+│    └── admin.html          # Panel administratora do zarządzania zajęciami /<br />
+├── static/ /<br />
+│    ├── login.css / .js     # Style i przełączanie zakładek logowania/rejestracji /<br />
+│    ├── dashboard.css / .js # Style kafelków zadań i licznik czasu /<br />
+│    ├── admin.css / .js     # Style panelu admina, walidacja formularza i licznik /<br />
+│    ├── jquery-4.1.0.min.js # Biblioteka jQuery /<br />
+│    └── favicon.png         # Ikona aplikacji /<br />
+└── przykladowe_listy/      # Przykładowe pliki PDF z zadaniami z algebry
 
 
 
