@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChęćAPPka - Panel Administratora</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>ChęćAPPka - Panel Administratora</h1>
+        <div class="topbar-user">
+            <span>Witaj, <strong>{{ session["full_name"] }}</strong> ({{ session["username"] }})</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Wyloguj</a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Dodaj nowe zajęcia z pliku PDF</h2>
+
+                <form action="{{ url_for('toggle_ai') }}" method="POST">
+                    <button type="submit"
+                            class="btn-parser-toggle {% if ai_mode %}mode-ai{% else %}mode-offline{% endif %}"
+                            title="Kliknij, aby przełączyć tryb odczytu PDF">
+                        Parser PDF: <strong>{{ "AI (Gemini)" if ai_mode else "Offline (Regex)" }}</strong>
+                    </button>
+                </form>
+            </div>
+            
+            <form id="create-class-form" action="{{ url_for('admin') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+                <div class="input-group">
+                    <label for="class-name">Nazwa zajęć</label>
+                    <input type="text" id="class-name" name="class-name" placeholder="np. Analiza matematyczna - Ćwiczenia" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="start-time">Rozpoczęcie zajęć (zamknięcie zapisów)</label>
+                        <input type="datetime-local" id="start-time" name="start-time" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="end-time">Zakończenie zajęć</label>
+                        <input type="datetime-local" id="end-time" name="end-time" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="pdf-file">Plik PDF z listą zadań (na ten moment obsługiwane są tylko oficjalne pliki PDF z Politechniki Wrocławskiej)</label>
+                    <input type="file" id="pdf-file" name="pdf-file" accept=".pdf" required>
+                </div>
+
+                <button type="submit" class="btn-primary">Utwórz zajęcia i wygeneruj siatkę</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Podgląd zapisów</h2>
+
+            {% if not classes %}
+                <p class="empty-text">Nie dodano jeszcze żadnych zajęć.</p>
+            {% else %}
+                <div class="classes-list">
+                    {% for cls in classes %}
+                        <a href="{{ url_for('admin', class_id=cls['id']) }}"
+                        class="class-pill {% if selected_class and cls['id'] == selected_class['id'] %}active{% endif %}">
+                            <strong>{{ cls["name"] }}</strong>
+                            <span>{{ cls["start_time"] }} – {{ cls["end_time"][11:] }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+
+                {% if selected_class %}
+                    <div class="selected-header">
+                        <div>
+                            <h3>{{ selected_class["name"] }}</h3>
+                            <div class="class-meta">
+                                <span class="class-date">
+                                    {% if selected_class["start_time"][:11] == selected_class["end_time"][:11] %}
+                                        {{ selected_class["start_time"] }} – {{ selected_class["end_time"][11:] }}
+                                    {% else %}
+                                        {{ selected_class["start_time"] }} – {{ selected_class["end_time"] }}
+                                    {% endif %}
+                                </span>
+                                {% if registration_open %}    
+                                    <span id="timer" class="countdown-badge" data-deadline="{{ selected_class['start_time'] }}"></span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <form action="{{ url_for('delete_class', class_id=selected_class['id']) }}" method="POST" class="delete-form">
+                            <button type="submit" class="btn-danger">Usuń te zajęcia</button>
+                        </form>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Zadanie</th>
+                                    <th>Przykład</th>
+                                    <th>Treść</th>
+                                    <th>Zapisany student</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for task_number, task_data in grouped_tasks.items() %}
+                                    {% for ex in task_data["examples"] %}
+                                        <tr>
+                                            <td><strong>{{ task_number }}</strong></td>
+                                            <td>{{ ex["example_label"] }}</td>
+                                            <td>
+                                                {% if ex["example_content"] %}
+                                                    {{ ex["example_content"] | safe }}
+                                                {% else %}
+                                                    {{ task_data["description"] | safe }}
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if ex["student_name"] %}
+                                                    <span class="student-badge">
+                                                        {{ ex["student_name"] }} ({{ ex["student_index"] }})
+                                                    </span>
+                                                {% else %}
+                                                    <span class="free-badge">Wolny</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='jquery-4.1.0.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>

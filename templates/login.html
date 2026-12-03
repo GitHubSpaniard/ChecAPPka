@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl-PL">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChęćAppka</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+    <main>
+        <div class="card">
+            
+            <div class="card-header">
+                <h2>ChęćAPPka</h2>
+                <p>Zapisy na zadania u Pani Hęćki-Jędraszczyk</p>
+            </div>  
+
+            <div class="tab-buttons">
+                <div id="tab-login" class="tab-button active" onclick="changeInput(this)">Logowanie</div>
+                <div id="tab-register" class="tab-button" onclick="changeInput(this)">Rejestracja</div>
+            </div>
+
+            <form id="form-login" action="{{ url_for('login') }}" method="POST" class="form">
+                <div class="input-group">
+                    <label for="login-username">Numer indeksu</label>
+                    <input type="text" id="login-username" name="login-username" placeholder="123456" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="login-password">Hasło</label>
+                    <input type="password" id="login-password" name="login-password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="button">Zaloguj się</button>
+            </form>
+
+            <form id="form-register" action="{{ url_for('register') }}" method="POST" class="form">
+                <div class="input-group">
+                    <label for="register-index">Numer indeksu</label>
+                    <input type="text" id="register-index" name="register-index" pattern="[0-9]{6}" title="Wpisz dokładnie 6 cyfr" placeholder="123456" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-fullname">Imię i Nazwisko</label>
+                    <input type="text" id="register-fullname" name="register-fullname" pattern="[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+(?:[-'\s][A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)+" title="Wpisz imię i nazwisko wielką literą" placeholder="Jan Kowalski" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-password">Hasło</label>
+                    <input type="password" id="register-password" name="register-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="register-repeat-password">Powtórz hasło</label>
+                    <input type="password"  id="register-repeat-password" name="register-repeat-password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="button">Zarejestruj się</button>
+            </form>
+
+        </div>
+        {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="card flash-message">
+                        {{ messages[0] }}
+                    </div>
+                {% endif %}
+            {% endwith %}
+    </main>
+    <script src="{{ url_for('static', filename='jquery-4.1.0.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>

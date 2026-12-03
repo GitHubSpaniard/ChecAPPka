@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChęćAPPka - Zapisy</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <h1>ChęćAPPka</h1>
+        </div>
+        <div class="topbar-user">
+            <span>Witaj, <strong>{{ session["full_name"] }}</strong> ({{ session["username"] }})</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Wyloguj</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Komunikaty z Flaska -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        {% if not classes %}
+            <div class="card empty-state">
+                <h2>Brak zaplanowanych zajęć</h2>
+                <p>Prowadzący nie dodał jeszcze żadnej listy zadań.</p>
+            </div>
+        {% else %}
+            <!-- Pasek wyboru zajęć (np. 9:00-11:00 i 12:00-14:00) -->
+            <section class="classes-bar">
+                {% for cls in classes %}
+                    <a href="{{ url_for('index', class_id=cls['id']) }}"
+                       class="class-tab {% if selected_class and cls['id'] == selected_class['id'] %}active{% endif %}">
+                        <span class="class-tab-name">{{ cls["name"] }}</span>
+                        <span class="class-tab-time">
+                            {{ cls["start_time"] }} – {{ cls["end_time"][11:] }}
+                        </span>
+                        {% if classes_status[cls["id"]] %}
+                            <span class="badge badge-open">Otwarte</span>
+                        {% else %}
+                            <span class="badge badge-closed">Zamknięte</span>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </section>
+
+            {% if selected_class %}
+                <!-- Informacje o aktualnie wybranych zajęciach -->
+                <section class="card class-info">
+                    <div>
+                        <h2>{{ selected_class["name"] }}</h2>
+                        <div class="class-meta">
+                            <span class="class-date">
+                                Termin zajęć: <strong>
+                                    {% if selected_class["start_time"][:11] == selected_class["end_time"][:11] %}
+                                        {{ selected_class["start_time"] }} – {{ selected_class["end_time"][11:] }}
+                                    {% else %}
+                                        {{ selected_class["start_time"] }} – {{ selected_class["end_time"] }}
+                                    {% endif %}
+                                </strong>
+                            </span>
+                            {% if registration_open %}<span id="timer" class="countdown-badge" data-deadline="{{ selected_class['start_time'] }}"></span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="class-status-box">
+                        {% if registration_open %}
+                            <span class="status-open">Zapisy otwarte</span>
+                            <p class="limit-info">
+                                Twoje zapisy na te zajęcia: <strong>{{ my_count }}</strong> / {{ max_tasks }}
+                            </p>
+                        {% else %}
+                            <span class="status-closed">Zapisy zamknięte</span>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <!-- Siatka zadań i przykładów -->
+                <section class="tasks-container">
+                    {% for task_number, task_data in grouped_tasks.items() %}
+                        <div class="card task-block">
+                            <div class="task-header">
+                                <h3>{{ task_number }}</h3>
+                                {% if task_data['description'] %}
+                                    <p class="task-description">{{ task_data['description'] }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="examples-grid">
+                                {% for ex in task_data['examples'] %}
+                                    {% set is_mine = (ex['student_id'] == session['user_id']) %}
+                                    {% set is_taken = (ex['student_id'] is not none and not is_mine) %}
+
+                                    <form method="POST" action="{{ url_for('toggle_task') }}" class="task-form">
+                                        <input type="hidden" name="task_id" value="{{ ex['id'] }}">
+                                    
+                                        <button type="submit"
+                                                class="example-card {% if is_mine %}example-mine{% elif is_taken %}example-taken{% else %}example-free{% endif %}{% if not registration_open %} example-locked{% endif %}"
+                                                {% if not registration_open or is_taken %}disabled{% endif %}>
+                                            <span class="example-top">
+                                                <span class="example-label">{{ ex['example_label'] }}</span>
+                                                <span class="example-status">
+                                                    {% if is_mine %}
+                                                        Zapisany (kliknij, aby wypisać)
+                                                    {% elif is_taken %}
+                                                        Zajęte: {{ ex['student_name'] }}
+                                                    {% else %}
+                                                        Wolne
+                                                    {% endif %}
+                                                </span>
+                                            </span>
+                                            <span class="example-content">{{ ex['example_content'] | safe }}</span>
+                                        </button>
+                                    </form>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endif %}
+    </main>
+
+    <script src="{{ url_for('static', filename='jquery-4.1.0.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
