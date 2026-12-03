@@ -6,7 +6,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 
-MODEL = "gemini-4-hydrogen"
+MODEL = "gemini-3.5-flash-lite"
 
 
 class TaskItem(BaseModel):
@@ -70,8 +70,7 @@ def ai_parse_pdf_tasks(pdf_file):
         ],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
-            response_schema=TaskList,
-            temperature=0.0
+            response_schema=TaskList
         ),
     )
 
